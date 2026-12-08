@@ -1,23 +1,157 @@
 {
-  "prepared_date": "2026-10-10",
+  "prepared_date": "2026-10-28",
   "timezone": "Asia/Shanghai",
-  "git_head": "aacce6a708836f849e4498573fbf18331e47d39c",
-  "paper_scope": "Methods and experiment design only; no empirical battle results",
-  "architecture": "action_conditioned_world_model_stateful_v6",
+  "git_head": "819c81f0e87524355a0038e22455a013df6bacd5",
+  "working_tree_changes": true,
+  "paper_scope": "Role-aware action-conditioned recurrent policy methods and staged-self-play experiment design; no formal ablation results",
+  "architecture": "role_aware_action_conditioned_world_model_stateful_v7",
+  "observation_schema": "native_model_v4",
+  "transition_target_schema": "public_damage_result_v2",
+  "default_training_profile": "training_profiles/native_hybrid_ppo.json",
+  "default_self_play": {
+    "mode": "staged",
+    "snapshot_every_rounds": 100,
+    "interval_configurable": true,
+    "one_frozen_opponent_per_stage": true,
+    "ongoing_games_finish_with_original_opponent": true,
+    "promotion_win_rate_gate": false
+  },
   "verification_environment": {
     "python": "3.11.16",
     "torch": "2.13.0",
-    "stable_baselines3": "2.9.0",
-    "sb3_contrib": "2.9.0",
-    "gymnasium": "1.3.0"
+    "stable-baselines3": "2.9.0",
+    "sb3-contrib": "2.9.0",
+    "gymnasium": "1.3.0",
+    "numpy": "2.4.6"
+  },
+  "figure_environment": {
+    "python": "3.12.2",
+    "matplotlib": "3.10.9",
+    "numpy": "2.4.4"
   },
   "static_trainable_parameter_counts": {
-    "full_v6": 1824036,
-    "no_aux_v6": 1824036,
-    "state_only_v5": 1789092,
-    "v4": 1726468
+    "full": 1842852,
+    "no_aux": 1842852,
+    "state_only": 1807908,
+    "v4": 1745284
+  },
+  "model_variants": {
+    "full": {
+      "policy": "native_engine.native_recurrent_model:NativeRoleAwareActionConditionedWorldModelRecurrentPolicy",
+      "architecture": "role_aware_action_conditioned_world_model_stateful_v7",
+      "fusion_input": 448
+    },
+    "no_aux": {
+      "policy": "native_engine.native_recurrent_model:NativeRoleAwareActionConditionedWorldModelRecurrentPolicy",
+      "architecture": "role_aware_action_conditioned_world_model_stateful_v7",
+      "fusion_input": 448
+    },
+    "state_only": {
+      "policy": "native_engine.native_recurrent_model:NativeRoleAwareWorldModelRecurrentPolicy",
+      "architecture": "role_aware_world_model_stateful_v7",
+      "fusion_input": 448
+    },
+    "v4": {
+      "policy": "native_engine.native_recurrent_model:NativeRoleAwareSpatialHeatmapRecurrentPolicy",
+      "architecture": "role_aware_spatial_stateful_v7",
+      "fusion_input": 448
+    }
+  },
+  "auxiliary_parameters": 97568,
+  "auxiliary_output_shapes": {
+    "tower_delta": [
+      1,
+      2
+    ],
+    "damage_source": [
+      1,
+      5
+    ],
+    "opponent_elixir": [
+      1,
+      5
+    ],
+    "opponent_hand": [
+      1,
+      8
+    ],
+    "opponent_next_card": [
+      1,
+      8
+    ],
+    "future_value": [
+      1
+    ],
+    "entity_death": [
+      1,
+      128
+    ],
+    "entity_position_delta": [
+      1,
+      128,
+      2
+    ]
+  },
+  "worked_example_verification": {
+    "hand": [
+      8,
+      6,
+      5,
+      2,
+      1
+    ],
+    "opponent_public_elixir": 5.160714387893677,
+    "new_spatial_values": {
+      "enemy_count": 0.0078125,
+      "enemy_hp_sum": 0.30000001192092896
+    },
+    "legal_cells_by_slot": [
+      1,
+      222,
+      0,
+      576,
+      222
+    ],
+    "device": "cpu",
+    "native_runtime_exercised": false,
+    "probabilities": "illustrative; not checkpoint outputs",
+    "shapes": {
+      "spatial": [
+        1,
+        20,
+        32,
+        18
+      ],
+      "fusion_input": [
+        1,
+        448
+      ],
+      "cards": [
+        1,
+        4,
+        64
+      ],
+      "placements": [
+        1,
+        576,
+        64
+      ],
+      "heatmaps": [
+        1,
+        4,
+        32,
+        18
+      ],
+      "actor_hidden": [
+        1,
+        1,
+        256
+      ]
+    }
   },
   "experiment_plan": {
+    "status": "design_only; shared frozen opponent must be selected and a formal plan generated before execution",
+    "path": null,
     "training_seeds": [
       0,
       1,
@@ -29,285 +163,154 @@
       "state_only",
       "v4"
     ],
-    "learner_decisions_per_run": 819200,
-    "dev_seed_base": 900001,
+    "rounds_per_run": 300,
+    "self_play_mode": "staged",
+    "snapshot_every_rounds": 100,
+    "stages_per_run": 3,
+    "learner_decisions_per_run": 2457600,
+    "total_learner_decisions": 29491200,
+    "dev_seed_base": 3900001,
     "dev_seed_count": 16,
-    "test_seed_base": 1900001,
+    "test_seed_base": 4900001,
     "test_seed_count": 64,
     "opponents": [
       "random",
-      "legacy_v5"
+      "shared_frozen"
     ],
-    "path": null,
-    "status": "not regenerated after tenth static review; historical plans and frozen checkpoints removed; formal native runs not executed",
-    "last_prepared_path": "artifacts/experiments/20261010_static_review_8/plan.json"
+    "shared_frozen_checkpoint": null,
+    "ordinary_profile_dev_seed_base": 900001,
+    "seed_override_reason": "Expanded budget exceeds the old development/test bases under create_plan conservative training-seed bound."
   },
+  "temporary_plan_validation": {
+    "runs": 12,
+    "rounds_per_run": 300,
+    "stages_per_run": 3,
+    "stage_interval": 100,
+    "learner_decisions_per_run": 2457600,
+    "total_learner_decisions": 29491200,
+    "development_seed_base": 3900001,
+    "test_seed_base": 4900001,
+    "formal_plan_persisted": false,
+    "training_or_evaluation_executed": false,
+    "note": "Existing checkpoint used only to validate temporary plan construction; formal shared opponent remains to be selected."
+  },
+  "verification_scope": {
+    "device": "cpu",
+    "synthetic_state_only": true,
+    "native_runtime_exercised": false,
+    "mps_training_revalidated": false,
+    "formal_training_or_evaluation_executed": false,
+    "full_unit_suite_rerun": false,
+    "markdown_relative_links_checked": 39,
+    "figures_xml_and_png_checked": 10,
+    "figures_visually_reviewed": [
+      "fig01_system_pipeline",
+      "fig02_model_architecture",
+      "fig02b_encoder_details",
+      "fig02c_cross_attention_details",
+      "fig02d_recurrent_details",
+      "fig02e_action_head_details",
+      "fig02f_attention_details",
+      "fig03_supervision_boundary",
+      "fig04_worked_example",
+      "fig05_experiment_protocol"
+    ],
+    "markdown_link_scope": [
+      "docs/essay/paper.md",
+      "docs/essay/README.md"
+    ],
+    "figure_label_overlap_check": "All 10 plates passed a rendered text-bounding-box check (intersection greater than 8% of the smaller text area)."
+  },
+  "existing_native_run_context": {
+    "run_dir": "artifacts/training_runs/20261024_200411_native_hybrid_ppo",
+    "status": "completed",
+    "architecture": "role_aware_action_conditioned_world_model_stateful_v7",
+    "self_play_mode": "league",
+    "rounds": 500,
+    "learner_decisions": 4096000,
+    "episodes": 11231,
+    "device": "mps",
+    "summary_sha256": "efad81f2fd76acfad675e9404a8311dbf75e2431885208e68729d0a0cd59b387",
+    "config_sha256": "b328ed55ca5185975a00982b770208390945dc6598ebfcd30b6aec80890957d2",
+    "role": "Historical single run; not a result of the revised multi-seed staged ablation protocol."
+  },
+  "source_hash_scope": "Training source_hashes plus tests, paper material, all ten figure pairs, both figure generators and unmodified archived manifest; excludes this self-referential manifest.",
   "source_sha256": {
-    "TRAINING.md": "789c9c27cbca12d75702b2f509744a2acc2c05b7bbf9b17a6b4ae0382d18409b",
-    "auxiliary_validation.py": "2102fc6ffa18b6cb066fb90fcb86a00458803ac54cc749355596ca50e55ea7af",
-    "batch.py": "08e874a0e4cf93a42759ba599b4fd2c2cf2878e70aba43d6deb17ed861b1a1d8",
-    "docs/essay/paper.md": "a5844edc13ac67ef90c9a6125934bd705f5dcb0f2b15e9465fc5782caad52588",
-    "engine.py": "79b05f200b2a4dfc9c807a7562aa99c7b86de4727ed51dfb90cd1d95030245fb",
-    "fixed_evaluation.py": "bd6591a6e3916487fab81743d69f006c66784b4ab770baef58fdac44277e9d82",
-    "native_cross_modal.py": "c8cf4c6ce2e5a77acc9790e94a4fe56159b8a7e1235d4c980cfd4b41a3dd2a4f",
-    "native_model.py": "0300d5214b589a13783a425c9cafae21c2846f1685c5a116ba7b2f96cd9ce602",
-    "native_recurrent_model.py": "1b8f946e71fab34694d4b4617be05a0b8bbcbb71382d5b3aff8456b423cfe992",
-    "native_spatial_model.py": "a3320bb6b2e7b6cb91856c2fd3db56f9470f18924f7bd2925d772f89dfb9ae48",
-    "native_vec_env.py": "08ea7016f1c2cce10b5dfce1352ba04335ae117be2dfe05b4bcf4d30408d0911",
-    "native_visualizer.py": "e10bb8740d971afa219ae27a41683e4019a9c71ff9ddfe8b071777a1299097c2",
-    "native_world_model.py": "fb84cc8d4c77ca13841ba1b41af7d5082526bba8d8987c7710f8c47cccfd01e7",
-    "one_click_train.py": "da430efbb0f651bb5030a93318ad4deea7b944259d203a6917f0e282ec2fd5bc",
-    "policy_inspection.py": "d8f8856c73e77716bd2163d9fc92046fc934bd4c5aa1c1cfd6bb8f66ec54bd1d",
-    "protocol.py": "19b6c833afb7dce5f0954d0a0a281da4c78ccdefdc0d209cf74d421da1a798f2",
-    "requirements-training.txt": "cb786c2e321cfa70264bd2c1cefc18ca4021e967102d07b3413edcd646ad2c26",
-    "self_play.py": "3b4c4478cf5477e5d2e8974b4859d72a284e1e113b8badc5efe7ab3a1da63048",
-    "standard_match.json": "3b3c8c53e68127fae52a1997ce8a7270bd25eb9ff05b24cd6709122820e844ad",
-    "tests/test_client_failures.py": "3e9d86422ea167d16ad7fd5669356a072619e9a2bea4aa0c58e26c3a2b032ddb",
-    "tests/test_self_play.py": "e5749a22f06224b4fbb1fed5ec32193c0d4ba43efee9558029b2f39cf323d34b",
-    "tests/test_training_experiments.py": "1030b1aad6b67b91e8dec085ef142a5e4e1549bc048aff0a1b60bfd0639d5bdd",
-    "tests/test_training_fixes.py": "08c257e2a57b7024c2bce5a7003f5531581f4a9428e0a0749681b305a27820bd",
-    "train_native.py": "0e59374a3ff7e4fab2f0a3f69c85327998c133909887510bb867d87f3ca9a80f",
-    "training_experiments.py": "3ffa7051d77d884afc4707cc0eab83f8aee14c862b1abde53be484729c18a172",
-    "training_profiles/native_hybrid_ppo.json": "4909775f63fb417130399faba9a203c2a626f8462a657fdecc357a415b992d4d",
-    "training_runtime.py": "3ce5da3abed0b14ec5925535eefcd8bf56f6a3533013e748c99ffd60ecd03945",
-    "vendor/firstlight/NOTICE": "1d304a6d3243fd6629e2127903729eba05f930669a9e318a674ad62b90cf43ba",
-    "vendor/firstlight/probe/minimal_capture.inc": "8cacb5d7f80c2a09b2ad29b98f64ad6d878f760555bc74f94e4c458108b2b347",
-    "policy_contracts.py": "39196603c60a23fe44001894bdf8a547a8d4d7e24d6995528468c061e3f2097f",
-    "tests/test_native_vec_env.py": "94b1be369c14f2684816907cee035ad633a845471be2102c742e0ba44c6cc603",
-    "docs/essay/README.md": "f03edd19446f435a7d7e0cf23c36d500b296d26ef3139a24ad3d1d1cdb0b3fc3",
-    "docs/essay/generate_figures.py": "a1a487c25c429769eac37451d21420d193c2c0494503e76ada265ee078e76d30",
-    "docs/essay/photo/fig04_worked_example.png": "1788a64650a68d3df23da2dc936f67ce1f8132e3d6d42e02520161b9a495f60c",
-    "docs/essay/photo/fig04_worked_example.svg": "4994e5e22bd8a7dbb3b7129af13df2e63b9e9b30e7073fb67eb12bbf32a8013d"
-  },
-  "primary_reference_urls": [
-    "https://arxiv.org/abs/1707.06347",
-    "https://arxiv.org/abs/1506.02438",
-    "https://doi.org/10.1162/neco.1997.9.8.1735",
-    "https://sb3-contrib.readthedocs.io/en/master/modules/ppo_recurrent.html",
-    "https://arxiv.org/abs/1512.03385",
-    "https://arxiv.org/abs/1803.08494",
-    "https://arxiv.org/abs/1706.03762",
-    "https://arxiv.org/abs/2006.14171",
-    "https://arxiv.org/abs/1611.05397",
-    "https://arxiv.org/abs/1912.01603"
-  ],
-  "working_tree_changes": true,
-  "observation_schema": "native_model_v3",
-  "transition_target_schema": "public_damage_result_v2",
-  "engineering_verification": {
-    "cpu": {
-      "command": "conda run -n clash-royale python -m unittest discover -s tests -p 'test_*.py'",
-      "tests_passed": 64
-    },
-    "mps": {
-      "battles": 16,
-      "training_decisions": 256,
-      "default_v6_network": true,
-      "save_reload_continue": true,
-      "nonzero_entity_losses": true,
-      "finite_losses_and_parameters": true
-    },
-    "state_source": "Synthetic native-state fixtures; no native battles in this repair validation.",
-    "native_runtime": "No connected Android device. Real auxiliary dataset and formal training remain pending."
-  },
-  "static_review_verification": {
-    "command": "/opt/anaconda3/envs/clash-royale/bin/python -m unittest discover -s tests -p test_*.py",
-    "tests_passed": 70,
-    "state_source": "Synthetic native-state fixtures; no native battle comparison.",
-    "checks": [
-      "incremental cycle belief equivalence",
-      "recurrent prediction equivalence after inference-only load",
-      "per-slot direct-opponent recurrent resets",
-      "invalid belief supervision masks",
-      "singleton minibatch finite parameters",
-      "configuration rejection",
-      "setup failure resource cleanup",
-      "training source identity and drift rejection"
-    ],
-    "mps": "Unavailable in this process; not revalidated in this review.",
-    "previous_engineering_verification": "engineering_verification retains the earlier verification record; its MPS result does not describe this review."
-  },
-  "second_static_review_verification": {
-    "command": "/opt/anaconda3/envs/clash-royale/bin/python -m unittest discover -s tests -v",
-    "tests_passed": 83,
-    "state_source": "Synthetic native-state and transport-failure fixtures; no native battle comparison.",
-    "checks": [
-      "reset failures and first playable boundary rejection",
-      "truncated handshake and interrupted request resource cleanup",
-      "generation and tick progress validation, including short terminal steps",
-      "batch receipt count, kind, owner and action order",
-      "incomplete receipt groups and partial resets rejected",
-      "fixed baseline and historical snapshot identity on resume",
-      "v2 dataset shapes, finite values, episode order and future label consistency",
-      "replay records real start and terminal tick"
-    ],
-    "mps_available": false,
-    "native_runtime": "Not exercised in this review; native runtime fidelity remains unverified.",
-    "compatibility": "Legacy v1 auxiliary datasets require recollection; legacy resume states without baseline/snapshot hashes cannot retrospectively verify content identity."
-  },
-  "third_static_review_verification": {
-    "command": "/opt/anaconda3/envs/clash-royale/bin/python -m unittest discover -s tests -v",
-    "tests_passed": 87,
-    "state_source": "Synthetic native-state and transport-failure fixtures; no native battle comparison.",
-    "checks": [
-      "offline evaluation preserves original initial-policy identity and rejects missing baselines",
-      "training rejects existing run artifacts before modifying them",
-      "interrupted held-out evaluations are archived and rerun without retraining completed models",
-      "completed or unknown evaluation records are not automatically replaced",
-      "held-out winner, result, checkpoint round, counts and finite metrics are validated",
-      "formal plans require from-scratch training and complete fresh interaction budgets",
-      "integer configuration rejects silent truncation and booleans",
-      "direct evaluation rejects invalid schedule counts"
-    ],
-    "mps_available": false,
-    "native_runtime": "Not exercised in this review; no strategy or throughput claims."
-  },
-  "next_scene_target_schema": "public_scene_value_v1",
-  "resume_state_schema": "native_training_resume_v2",
-  "fourth_static_review_verification": {
-    "command": "/opt/anaconda3/envs/clash-royale/bin/python -m unittest discover -s tests -v",
-    "tests_passed": 92,
-    "state_source": "Synthetic native-state and fault fixtures; no native battle comparison.",
-    "checks": [
-      "last sampling step interrupted before PPO update does not produce resumable state",
-      "callback cancellation at the exact budget cannot mark an unfinished update complete",
-      "resume manifest is published after all required state files are saved",
-      "resume config, RNG and league manifest identity checked before state mutation",
-      "future labels retain the last observed nonterminal successor without crossing episode boundaries",
-      "invalid label inputs clear pending buffer targets",
-      "collection rejects incompatible label schemas before publishing datasets",
-      "auxiliary scoring rejects non-finite, missing or incorrectly shaped predictions",
-      "offline next-card targets use the same normalization as training"
-    ],
-    "mps_available": false,
-    "native_runtime": "Not exercised in this review; no strategy or throughput claims.",
-    "compatibility": "Network dimensions unchanged; legacy resume states remain readable but lack v2 state-file identity checks."
-  },
-  "fifth_static_review_verification": {
-    "command": "/opt/anaconda3/envs/clash-royale/bin/python -m unittest discover -s tests -v",
-    "tests_passed": 96,
-    "state_source": "Synthetic native-state and fault fixtures; no native battle comparison.",
-    "checks": [
-      "cancelled rollouts do not publish unupdated self-play snapshots or fixed evaluations",
-      "cancelled rollouts do not emit completed training metrics; summaries count confirmed updates",
-      "v4 singleton final and size-one minibatches retain finite parameters",
-      "shared PPO update matches upstream RecurrentPPO parameters exactly for regular v4 batches",
-      "snapshot registration rejects category aliases, path-like IDs and changed identities",
-      "retired IDs still in use cannot be reassigned to new historical weights",
-      "resume rejects duplicate or reserved snapshot identities before mutating the pool"
-    ],
-    "mps_available": false,
-    "native_runtime": "Not exercised in this review; no strategy or throughput claims.",
-    "compatibility": "Network dimensions and resume schema unchanged; malformed snapshot identities are rejected."
-  },
-  "sixth_static_review_verification": {
-    "command": "/opt/anaconda3/envs/clash-royale/bin/python -m unittest discover -s tests -v",
-    "tests_passed": 99,
-    "state_source": "Synthetic native-state and fault fixtures; no native battle comparison.",
-    "checks": [
-      "incremental public elixir matches full history including duplicate ticks, saturation and phase boundaries",
-      "historical elixir queries preserve before-state temporal features",
-      "observation construction does not scan the complete public ledger",
-      "reset clears public-event indices; out-of-order events cannot corrupt the sorted index",
-      "learner and opponent actions reject fractional, nonfinite, boolean, string and overflowing encodings",
-      "invalid integer actions retain existing native-environment penalty handling",
-      "malformed opponent actions do not advance stored recurrent memory or episode-start flags"
-    ],
-    "mps_available": false,
-    "native_runtime": "Not exercised in this review; no strategy or measured throughput claims.",
-    "compatibility": "Network dimensions, observation schema and resume schema unchanged; lossy action conversion is rejected."
-  },
-  "seventh_static_review_verification": {
-    "command": "/opt/anaconda3/envs/clash-royale/bin/python -m unittest discover -s tests -v",
-    "tests_passed": 103,
-    "state_source": "Synthetic native-state and output-failure fixtures; no native battle comparison.",
-    "checks": [
-      "offline evaluation identity receipt and chart exist before completion is committed",
-      "chart and identity output failures leave retryable failed evaluation status",
-      "checkpoint identity is pinned before loading and rechecked after loading and before completion",
-      "checkpoint replacement during inference is rejected rather than attributed to the replacement file",
-      "held-out reports reject failed, running, invalid or wrong-round completion markers",
-      "regenerated reports remove stale per-seed CSV when no valid rows remain"
-    ],
-    "mps_available": false,
-    "native_runtime": "Not exercised in this review; no strategy or measured throughput claims.",
-    "compatibility": "Network dimensions and resume schema unchanged; report aggregation requires valid committed evaluation status."
-  },
-  "eighth_static_review_verification": {
-    "command": "/opt/anaconda3/envs/clash-royale/bin/python -m unittest discover -s tests -v",
-    "tests_passed": 107,
-    "state_source": "Analytical distribution checks and synthetic native-state fixtures; no native battle comparison.",
-    "checks": [
-      "joint action probabilities and entropy match analytically enumerated legal support",
-      "masked, fractional, nonfinite, out-of-bounds and noncanonical wait actions have zero probability",
-      "sampling performs one slot draw and one selected conditional tile draw rather than four tile draws",
-      "all-zero recurrent padding uses finite deterministic wait support without mutating caller masks",
-      "padded rows contribute zero gradient and valid training gradients remain finite",
-      "regular v4 updates match upstream RecurrentPPO parameters exactly with two configured epochs"
-    ],
-    "mps_available": false,
-    "native_runtime": "Not exercised in this review; no strategy or measured throughput claims.",
-    "compatibility": "Network dimensions and deterministic inference unchanged; fewer random draws change stochastic trajectories for the same seed."
-  },
-  "historical_artifact_sha256": {
-    "artifacts/experiments/20261010_static_review/plan.json": "36f8475bb3e104953a3583f34ec7623c595c6a772fb3fbea250fa7ce9796b5e0",
-    "artifacts/experiments/20261010_static_review_2/plan.json": "c47a8dceb0ecc30985a6d05ba6570cb227a55cfa25ced01c66f0ef8d5766de56",
-    "artifacts/experiments/20261010_static_review_3/plan.json": "c73d24727474e7d43d1a079dc5dcec57392f48d74f3ad1b7e97215590a0f9787",
-    "artifacts/experiments/20261010_static_review_4/plan.json": "2719db3e4ecf618915d4684a5a6177794f1c2d5b6ec5e498b3e1774bfb32049b",
-    "artifacts/experiments/20261010_static_review_5/plan.json": "5908972133090a531a4e92e919e7bb5756b2536a7289b4602945e7564753ede5",
-    "artifacts/experiments/20261010_static_review_6/plan.json": "911e7791b89c759f0209f62073b2a965a7408cf6c5905e22fc14d8bb173e3471",
-    "artifacts/experiments/20261010_static_review_7/plan.json": "26a559f5f93d80f6e674d7620faeae85fa0559d0505d05f6f7c935bc3517b825",
-    "artifacts/experiments/20261010_static_review_8/plan.json": "f9156542d987fb539ed84aa7cff8dbddae6c9d4217e80420bf6ea5c0f671278b"
-  },
-  "historical_artifact_availability": "Experiment artifacts were removed in commit a9ca9b2; these hashes describe historical files absent from the current workspace.",
-  "ninth_static_review_verification": {
-    "command": "/opt/anaconda3/envs/clash-royale/bin/python -m unittest discover -s tests -v",
-    "tests_passed": 111,
-    "state_source": "Synthetic native-state, disabled-head fault and mixed-padding fixtures; no native battle comparison.",
-    "checks": [
-      "zero auxiliary coefficient or all-zero task weights bypass auxiliary predictions and losses",
-      "no_aux parameters match upstream RecurrentPPO exactly after two configured epochs",
-      "disabled auxiliary heads do not acquire Adam optimizer state",
-      "each zero-weight task ignores missing or nonfinite predictions and receives no gradient",
-      "empty-entity fallback uses tensor operations without a Python tensor-to-boolean synchronization",
-      "both entity encoders preserve caller masks and have finite outputs and gradients with mixed empty rows"
-    ],
-    "mps_available": false,
-    "native_runtime": "Not exercised in this review; no strategy or measured throughput claims.",
-    "compatibility": "Network dimensions and checkpoint schema unchanged; uncomputed auxiliary losses are omitted from logs. Historical experiment files were not recreated."
-  },
-  "reviewed_training_source_sha256": {
+    "README.md": "85da8ce15c626ea71be581027f84efbc7ea2f633c74abd34bb7fc4f942f18dfe",
+    "TRAINING.md": "4ae1d00de10225823f8fed45db5ffc9cf78698c262c49e3af47a0cee18121bb9",
     "__init__.py": "108fe17e2ece67f9d385c4c89b9311b9dc8f3538812d371b09e934985289a2e9",
     "auxiliary_validation.py": "2102fc6ffa18b6cb066fb90fcb86a00458803ac54cc749355596ca50e55ea7af",
-    "batch.py": "08e874a0e4cf93a42759ba599b4fd2c2cf2878e70aba43d6deb17ed861b1a1d8",
+    "batch.py": "1dc4cd272b31dda723f877e5cf6642b7b52947545bcb5b7e77657ac822918ecc",
     "batch_benchmark.py": "b7da514d9b5348a0ee9dd1468db8b6dbc8777583fb689ad9ad48199a204138c0",
     "batch_demo.py": "e72511e78cbd241b1b4780b4c0359cd06dc79dec744939ab12247fd91142c696",
     "benchmark.py": "f84f267d718741e4d170a30927d262682fa51172d3cac1a6b6bd4536756de672",
     "bootstrap_emulator.py": "680cedae4b988f0cc7b546c20891b12499fb9c2bd64f45837ac0efb87276324f",
+    "docs/essay/README.md": "e847134dc5221cd24288554ede5004b3b690d7cb96b8ea89534535f11aa15e54",
+    "docs/essay/generate_figures.py": "4e7c20cfa3f290a1358b8443aef91f37f97506eea7fd98e6791fb561552a0325",
+    "docs/essay/network_figures.py": "1be1c9c4817ce96e0c02fdc7a5098cffe06787b46a26cd8a9e12aff1d3530bd1",
+    "docs/essay/paper.md": "3e8414890f7b7c0ab03acf8ac5a77c84ea8b02196fd3e8d77f1d432c05689c91",
+    "docs/essay/photo/fig01_system_pipeline.png": "9051900b44c55332143da08878a9028739be910b1fae11704f8d36025f571db5",
+    "docs/essay/photo/fig01_system_pipeline.svg": "d94656ed735951d64f23457a9fa3e095b87c8f2f795a3942c794c6bd55836742",
+    "docs/essay/photo/fig02_model_architecture.png": "ba84d4958d306db7ee6083f875e80bb0332a9f129d61afb8e6fc2023b1cf48b8",
+    "docs/essay/photo/fig02_model_architecture.svg": "16158ab758ac66a53d45b841645b627546112f89bb44496c0527e00e2df0e56d",
+    "docs/essay/photo/fig02b_encoder_details.png": "e77c9722ce4208c7dd0f9f5637022497feecaeb1f248e1529efd63fa7649043a",
+    "docs/essay/photo/fig02b_encoder_details.svg": "49f12f0bba57f4cd1755192307b6d4ba1a56ab2031c9eaff30f632dc80a141c6",
+    "docs/essay/photo/fig02c_cross_attention_details.png": "e8a07ca34979c1efc2a045414d72157bbb265b4ef698ce2ac04448992337e19c",
+    "docs/essay/photo/fig02c_cross_attention_details.svg": "6dab01d327fd81a5dd4d32067a999fe8d30cc67d8094a19a50982addddcdf5b8",
+    "docs/essay/photo/fig02d_recurrent_details.png": "4cfcc6d6dac225f768abc30af98b7c5d99d5c4b37fbcd422ed9e3985d3d2f406",
+    "docs/essay/photo/fig02d_recurrent_details.svg": "1fd5dab6e4b3909f404ebab5d3eebf6ec2a938be7462d6141796be924237c277",
+    "docs/essay/photo/fig02e_action_head_details.png": "ff4f9f49144cf67d7d174320acb1675256337f1dd77a5726bab6916fc9cdd8c5",
+    "docs/essay/photo/fig02e_action_head_details.svg": "f97060a73becc6f1174a48ea410f94f961543c18067d19522e55fa1122993d66",
+    "docs/essay/photo/fig02f_attention_details.png": "2e90db8188b666ad9fee639fdb5420c732fb7c7165b41791d3f61401bc3daa14",
+    "docs/essay/photo/fig02f_attention_details.svg": "e606b26376b6e02fddf630817794d471d556791abe74cd5851ca26620f28eba3",
+    "docs/essay/photo/fig03_supervision_boundary.png": "8dd544fb4b54fba419ef255f56c50dd0c73873cf4173fe4c7a7bbce3027ea799",
+    "docs/essay/photo/fig03_supervision_boundary.svg": "a8bad8d40dbc0b90d90efa11bcdb70cff9e00c9c15b4c93fed0591bdabb64b9d",
+    "docs/essay/photo/fig04_worked_example.png": "373750c58f4d65df246c06a0adc83a56b4a5ec6925a40822d688a248299bad7b",
+    "docs/essay/photo/fig04_worked_example.svg": "dc72a7af483d14635aa2170a050c5d054ccb73a761b92164666d7ae43e800086",
+    "docs/essay/photo/fig05_experiment_protocol.png": "ae1f4577104bf6ac00ac38eee12afba0d2c9bc59fd943293abbc4d6aaa225fb9",
+    "docs/essay/photo/fig05_experiment_protocol.svg": "e739cc838d9b6cb7531b79066823b10264c592850feb76dc15f1d3e6e97ef0e0",
+    "docs/essay/source_manifest_20261010.json": "43e446022cd81905c4ba7cf10cae2c72a6b2bd7c5e04c9547c298811a6e2152f",
     "engine.py": "79b05f200b2a4dfc9c807a7562aa99c7b86de4727ed51dfb90cd1d95030245fb",
-    "fixed_evaluation.py": "bd6591a6e3916487fab81743d69f006c66784b4ab770baef58fdac44277e9d82",
+    "fixed_evaluation.py": "ffb22eba7436c887c31e4f019ef5d8da8351425e185cc053e465cac905ec9541",
     "minimal_demo.py": "26a5a13b5686298ea9949374ce5261df855d388683ce90e0e7e9f59183b915f5",
-    "native_cross_modal.py": "c8cf4c6ce2e5a77acc9790e94a4fe56159b8a7e1235d4c980cfd4b41a3dd2a4f",
-    "native_engine/__init__.py": "d5e21bbe9ae2405546ee5803689e4103185cc320c567af1c047c39a6a2ac57d4",
-    "native_model.py": "0300d5214b589a13783a425c9cafae21c2846f1685c5a116ba7b2f96cd9ce602",
-    "native_recurrent_model.py": "1b8f946e71fab34694d4b4617be05a0b8bbcbb71382d5b3aff8456b423cfe992",
-    "native_spatial_model.py": "a3320bb6b2e7b6cb91856c2fd3db56f9470f18924f7bd2925d772f89dfb9ae48",
-    "native_vec_env.py": "08ea7016f1c2cce10b5dfce1352ba04335ae117be2dfe05b4bcf4d30408d0911",
+    "native_cross_modal.py": "c754feaf5f85f3cd0382cb642abc51287ceb63f18a4af0bab4338e014c337121",
+    "native_engine/__init__.py": "eccaa586ba4b9a46986eaa68a59645b1f79250a054e98c5ba50a6983d402c35c",
+    "native_model.py": "22b5cea7e409e60e1aff6d54a435a066138ea20f9c9fd61532840c487f25ce48",
+    "native_recurrent_model.py": "7781e10860b56a454a1acff9d18ed24d06bb76a2306caf710c91b6bd607f5c35",
+    "native_search.py": "082f7d5bb936b83e19b3fa53c8e5c52279b5c3f7b8c43864e1cf4d00cf28c680",
+    "native_spatial_model.py": "dc873de1f6ab1d774ec0f98d20ed5384a8e6bc9674b77021a77c9e5dbd5cf3b8",
+    "native_vec_env.py": "96bd02c50c3eca50c27f4e8a2be5d814ad28a30d243dd7e9c23a7ab705eb7403",
     "native_visualizer.py": "e10bb8740d971afa219ae27a41683e4019a9c71ff9ddfe8b071777a1299097c2",
     "native_world_model.py": "fb84cc8d4c77ca13841ba1b41af7d5082526bba8d8987c7710f8c47cccfd01e7",
     "observation.py": "2e7da0315606b26b9d4bafcf36e37f20d3252f11d0dc77e5d75f777559553ede",
-    "one_click_train.py": "da430efbb0f651bb5030a93318ad4deea7b944259d203a6917f0e282ec2fd5bc",
-    "policy_contracts.py": "39196603c60a23fe44001894bdf8a547a8d4d7e24d6995528468c061e3f2097f",
+    "one_click_train.py": "9fd0fb2fef8bd51e234239eae8ecf14c3fffe6c68e8df41447faaf52ba8ee3de",
+    "planning_model.py": "77d72fb93aeeee27ec82b7f800b8cd57cd2b989be7cf8bf44c9605f41df330d2",
+    "planning_policy.py": "00b7ec8e5054d5bb5694523bf561efd4849e1f70af5f7ccd8ee53775c010ecd5",
+    "planning_replay.py": "112c3d46433e28004fb24c2ee23d927e5dcdf7100186fadda66f2533cb3a0d7c",
+    "planning_rules.py": "c8e1eb69a04cd2ac51a372085711037608490bd89d07f8ba1ea2b3ad64a6f348",
+    "planning_training.py": "362041b0c5e34eafec9207c11a28465dad9a8a06f05087c69375f32577f69913",
+    "planning_validation.py": "82564d7d5d9858ed4e59f5dc5a402baf1ea5172d89c4f989bc6ee05acfc75250",
+    "policy_contracts.py": "0628195ed1db41f13e5b4a6112982f4ddb9dfe5f36a37b37011a47c4b25720ce",
     "policy_inspection.py": "d8f8856c73e77716bd2163d9fc92046fc934bd4c5aa1c1cfd6bb8f66ec54bd1d",
     "protocol.py": "19b6c833afb7dce5f0954d0a0a281da4c78ccdefdc0d209cf74d421da1a798f2",
     "requirements-training.txt": "cb786c2e321cfa70264bd2c1cefc18ca4021e967102d07b3413edcd646ad2c26",
-    "self_play.py": "3b4c4478cf5477e5d2e8974b4859d72a284e1e113b8badc5efe7ab3a1da63048",
+    "self_play.py": "2f33540fca78c32fe7224024468ff86b54817d25d52ad65c60481e8734bdde94",
     "standard_match.json": "3b3c8c53e68127fae52a1997ce8a7270bd25eb9ff05b24cd6709122820e844ad",
     "status.py": "7e724544fe3bd50988193b172b13338e1aa37cc0861e8fd180fd8e2558c7af91",
-    "train_native.py": "0e59374a3ff7e4fab2f0a3f69c85327998c133909887510bb867d87f3ca9a80f",
-    "training_experiments.py": "3ffa7051d77d884afc4707cc0eab83f8aee14c862b1abde53be484729c18a172",
-    "training_profiles/native_hybrid_ppo.json": "4909775f63fb417130399faba9a203c2a626f8462a657fdecc357a415b992d4d",
-    "training_runtime.py": "3ce5da3abed0b14ec5925535eefcd8bf56f6a3533013e748c99ffd60ecd03945",
+    "tests/test_batch.py": "56066ae8cffbc9b3335c949cbd4670ddca86d30f6283622a6a0b0068c802db70",
+    "tests/test_client_failures.py": "26787a64eca1015a1ce9f271b60fe105e2de38efce7ac37b90b0f936ca7bdd21",
+    "tests/test_model_information.py": "4ba7f969d50b80452f67b64bdf2f98f9b42e544c1543702c8ae376b84a2dc7cb",
+    "tests/test_native_vec_env.py": "94b1be369c14f2684816907cee035ad633a845471be2102c742e0ba44c6cc603",
+    "tests/test_planning.py": "26ed604b71c37fbb020773646a53866630e1eecc2434f73815fd96eb176c0773",
+    "tests/test_self_play.py": "889fb2add8f7259b3a2d6f910d9acd9778ee066ca4b2f7c28aed8e13f6962b76",
+    "tests/test_training_experiments.py": "1030b1aad6b67b91e8dec085ef142a5e4e1549bc048aff0a1b60bfd0639d5bdd",
+    "tests/test_training_fixes.py": "edf30dbb474eadb17015d94f555b2cc06f90d54e365b1154466e887820f89eb9",
+    "tests/test_training_runtime.py": "f7335992c58b6fc7335f2d7956139d8546a1ee1d5b627031c5acbf94c010238d",
+    "train_native.py": "513735d8d5efb7562bc6e86d28ba0632628b8f22d8d6c6914c44ded5b903e327",
+    "training_experiments.py": "c5e169b19a8d1eaecc3736b7967852f8eafc5125b28840be448514ea399d6f7b",
+    "training_profiles/native_hybrid_ppo.json": "ee1bb188d4e704d8ed5e7c77e533164915a14425a9dfaccc57464616a973cae4",
+    "training_profiles/native_planning.json": "2acfe1f57b2a55cb252554ded0988360ed507113b3dc846442bb64c6445075fa",
+    "training_runtime.py": "2436457b24991ddd722e0f2669d9b0d82ae13e89838827f744bde9680015ae14",
     "vec_env_smoke.py": "5291042ee63dd937c6cbfcf66e402abdc94a7458bd9644da44953532c0a64b7a",
     "vendor/firstlight/probe/action_movement_runtime_layout.h": "00ec0231fead5efeff9898fd86f894b72b7bc48ba209dc0ac392aa6a21102d76",
     "vendor/firstlight/probe/action_movement_runtime_telemetry.inc": "be67d9a1658bc8257d870722b1901b34b670cbc3e372c7c27a319de6efd39538",
@@ -342,80 +345,56 @@
     "vendor/firstlight/probe/visibility_runtime_layout.h": "15e1e61574941bd545b9534d431e8bc80f3af0a37f4cb985b822d136698764b9",
     "vendor/firstlight/probe/visibility_runtime_telemetry.inc": "44b1f2147203b108069c0ad2a76988fee8f19ffade7e409b09559b7b9ff4364a"
   },
-  "tenth_static_review_verification": {
-    "command": "/opt/anaconda3/envs/clash-royale/bin/python -m unittest discover -s tests -v",
-    "tests_passed": 113,
-    "state_source": "Synthetic native-state and multi-opponent failure fixtures; no native battle comparison.",
-    "checks": [
-      "built-in legal random opponents construct only action masks rather than full opponent observations",
-      "mask-only random path preserves seeded actions, observations, rewards and labels across both roles and terminal resets",
-      "self-play opponent memory is committed only after every inference group succeeds",
-      "later-group malformed actions or inference exceptions preserve earlier groups memory and fresh-episode flags",
-      "successful retries advance each opponent memory exactly once"
-    ],
-    "mps_available": false,
-    "native_runtime": "Not exercised in this review; no strategy or measured throughput claims.",
-    "compatibility": "Network dimensions, RNG consumption and checkpoint schemas unchanged; custom and model opponents still receive full observations."
+  "paper_method_names": {
+    "full": "Full",
+    "no_aux": "No-Aux",
+    "state_only": "State-Only",
+    "v4": "Policy-Only"
   },
-  "worked_example_revision": {
-    "state_source": "Synthetic partial native-state fixtures; not a replayable standard-opening trajectory or native battle.",
-    "device": "cpu",
-    "native_runtime_exercised": false,
-    "policy_parameters": 1824036,
-    "shapes": {
-      "cards": [
-        1,
-        4,
-        64
-      ],
-      "placements": [
-        1,
-        576,
-        64
-      ],
-      "heatmaps": [
-        1,
-        4,
-        32,
-        18
-      ],
-      "actor_hidden": [
-        1,
-        1,
-        256
-      ]
-    },
-    "checked": [
-      "public elixir, first-opponent-play cycle belief and history fields",
-      "spatial cell, temporal changes and deployment mask counts",
-      "p0/p1 command conversion",
-      "ID-aligned survival/disappearance labels and executed action identity",
-      "default v6 finite forward and tensor shapes",
-      "artificial masked slot probabilities and two-stage deterministic selection"
+  "historical_manifest": {
+    "path": "docs/essay/source_manifest_20261010.json",
+    "prepared_date": "2026-10-10",
+    "sha256": "43e446022cd81905c4ba7cf10cae2c72a6b2bd7c5e04c9547c298811a6e2152f",
+    "role": "Unmodified historical record; its parameter counts, tests and hardware availability are not current verification claims."
+  },
+  "figure_revision": {
+    "date": "2026-10-28",
+    "network_plates": [
+      "fig02_model_architecture",
+      "fig02b_encoder_details",
+      "fig02c_cross_attention_details",
+      "fig02d_recurrent_details",
+      "fig02e_action_head_details",
+      "fig02f_attention_details",
+      "fig03_supervision_boundary"
     ],
-    "numeric_tolerance": 1e-06,
-    "assumed_slot_probabilities": [
-      0.18,
-      0.6,
-      0,
-      0.08,
-      0.14
-    ],
-    "assumed_action": [
-      1,
-      12,
-      3
-    ],
-    "probability_source": "Manually constructed example, not a checkpoint prediction.",
-    "date": "2026-10-10",
-    "paper_section": "4.9.1–4.9.8",
-    "figure": "docs/essay/photo/fig04_worked_example",
-    "document_sha256": {
-      "docs/essay/paper.md": "a5844edc13ac67ef90c9a6125934bd705f5dcb0f2b15e9465fc5782caad52588",
-      "docs/essay/README.md": "f03edd19446f435a7d7e0cf23c36d500b296d26ef3139a24ad3d1d1cdb0b3fc3",
-      "docs/essay/generate_figures.py": "a1a487c25c429769eac37451d21420d193c2c0494503e76ada265ee078e76d30",
-      "docs/essay/photo/fig04_worked_example.png": "1788a64650a68d3df23da2dc936f67ce1f8132e3d6d42e02520161b9a495f60c",
-      "docs/essay/photo/fig04_worked_example.svg": "4994e5e22bd8a7dbb3b7129af13df2e63b9e9b30e7073fb67eb12bbf32a8013d"
+    "style": "Schematic feature-map stacks, token matrices, sampled hidden units, explicit residual and gate paths; all operator dimensions follow current source.",
+    "activation_values_plotted": false,
+    "training_implementation_changed": false,
+    "paper_iteration_names_removed": true,
+    "machine_identifiers_retained_for_provenance": true
+  },
+  "prose_revision": {
+    "date": "2026-10-28",
+    "argument_order": "Task need -> design choice -> mechanism",
+    "supplemental_note_marker": "（补充说明：……）",
+    "standalone_removable_notes": 77,
+    "removal_preview_read_and_checked": true,
+    "display_math_blocks_preserved": 33,
+    "numbered_equations_preserved": 32,
+    "code_blocks_preserved": 3,
+    "section_numbering_preserved": true,
+    "hypothetical_example_and_planned_experiment_status_retained_in_main_text": true,
+    "method_definitions_and_information_sources_retained_in_main_text": true,
+    "figure_annotations_rephrased_and_visually_checked": true,
+    "training_implementation_changed": false
+  },
+  "editorial_revision": {
+    "date": "2026-12-08",
+    "scope": "Related work, supervision and example boundaries, experimental status, and reproducibility appendix. No new experimental results.",
+    "previous_document_sha256": {
+      "docs/essay/paper.md": "2b6cae1553b50ffcfd1fd94b1b3d1281837c3bce7f5e77e7f243f07dc5b332d0",
+      "docs/essay/README.md": "b0096ab88f8d188984e479e7b1bace53da66410ef94f60bda9a868d0eedb0b7b"
     }
   }
 }

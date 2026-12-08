@@ -1,0 +1,162 @@
+{
+  "chip": "Apple M5 Pro",
+  "memory_gib": 48,
+  "torch": "2.13.0",
+  "batch_size": 1,
+  "weights": "random initialization, default architecture; not trained checkpoint",
+  "input": "synthetic full-size observation, all 128 entity slots valid",
+  "timing": "warm predict wall-clock including CPU/MPS transfer and MPS synchronization; excludes capture/actuation",
+  "results": [
+    {
+      "label": "default_ppo",
+      "device": "mps",
+      "samples": 100,
+      "first_call_ms": 327.44345802348107,
+      "median_ms": 6.938396021723747,
+      "p95_ms": 7.826852129073814,
+      "max_ms": 8.28404095955193
+    },
+    {
+      "label": "planning_budget_0",
+      "device": "mps",
+      "samples": 50,
+      "first_call_ms": 1451.5502500580624,
+      "median_ms": 10.47375047346577,
+      "p95_ms": 11.567891162121668,
+      "max_ms": 12.265250086784363,
+      "actual_search": {
+        "transitions": 0,
+        "depth": 0
+      }
+    },
+    {
+      "label": "planning_budget_8",
+      "device": "mps",
+      "samples": 20,
+      "first_call_ms": 543.175125028938,
+      "median_ms": 69.60320851067081,
+      "p95_ms": 91.70652356115173,
+      "max_ms": 128.43475001864135,
+      "actual_search": {
+        "transitions": 8,
+        "depth": 2
+      }
+    },
+    {
+      "label": "planning_budget_16",
+      "device": "mps",
+      "samples": 20,
+      "first_call_ms": 171.07699997723103,
+      "median_ms": 129.09297947771847,
+      "p95_ms": 152.91888338397257,
+      "max_ms": 163.75141695607454,
+      "actual_search": {
+        "transitions": 16,
+        "depth": 2
+      }
+    },
+    {
+      "label": "planning_budget_32",
+      "device": "mps",
+      "samples": 20,
+      "first_call_ms": 260.88333304505795,
+      "median_ms": 230.9450000175275,
+      "p95_ms": 239.28905773209408,
+      "max_ms": 246.52837496250868,
+      "actual_search": {
+        "transitions": 32,
+        "depth": 2
+      }
+    },
+    {
+      "label": "planning_budget_64",
+      "device": "mps",
+      "samples": 20,
+      "first_call_ms": 475.2005410846323,
+      "median_ms": 473.39939599623904,
+      "p95_ms": 575.0119163480122,
+      "max_ms": 584.1477500507608,
+      "actual_search": {
+        "transitions": 64,
+        "depth": 2
+      }
+    },
+    {
+      "label": "default_ppo",
+      "device": "cpu",
+      "samples": 100,
+      "first_call_ms": 15.381042030639946,
+      "median_ms": 2.606416936032474,
+      "p95_ms": 2.7356056205462664,
+      "max_ms": 2.922957995906472
+    },
+    {
+      "label": "planning_budget_0",
+      "device": "cpu",
+      "samples": 50,
+      "first_call_ms": 9.669957915320992,
+      "median_ms": 3.0572290415875614,
+      "p95_ms": 3.6789542355109006,
+      "max_ms": 3.893707995302975,
+      "actual_search": {
+        "transitions": 0,
+        "depth": 0
+      }
+    },
+    {
+      "label": "planning_budget_8",
+      "device": "cpu",
+      "samples": 20,
+      "first_call_ms": 20.50924999639392,
+      "median_ms": 15.276103978976607,
+      "p95_ms": 15.53493530373089,
+      "max_ms": 15.745082986541092,
+      "actual_search": {
+        "transitions": 8,
+        "depth": 2
+      }
+    },
+    {
+      "label": "planning_budget_16",
+      "device": "cpu",
+      "samples": 20,
+      "first_call_ms": 27.700499980710447,
+      "median_ms": 27.223395474720746,
+      "p95_ms": 28.026097896508873,
+      "max_ms": 28.590833069756627,
+      "actual_search": {
+        "transitions": 16,
+        "depth": 3
+      }
+    },
+    {
+      "label": "planning_budget_32",
+      "device": "cpu",
+      "samples": 20,
+      "first_call_ms": 51.591417053714395,
+      "median_ms": 50.850375497248024,
+      "p95_ms": 51.37590458034538,
+      "max_ms": 51.48254195228219,
+      "actual_search": {
+        "transitions": 32,
+        "depth": 3
+      }
+    },
+    {
+      "label": "planning_budget_64",
+      "device": "cpu",
+      "samples": 20,
+      "first_call_ms": 102.19079197850078,
+      "median_ms": 98.63591642351821,
+      "p95_ms": 112.86981432931498,
+      "max_ms": 116.11133301630616,
+      "actual_search": {
+        "transitions": 64,
+        "depth": 4
+      }
+    }
+  ],
+  "ppo_parameters": 1842852,
+  "ppo_auxiliary_parameters": 97568,
+  "planning_parameters": 2263607
+}
